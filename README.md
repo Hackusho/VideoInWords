@@ -9,6 +9,17 @@ VideoInWords explores how image-captioning models can turn sampled video frames 
 - [Research and implementation notebook](VideoInWords.ipynb)
 - [License](LICENSE)
 
+## Run the lightweight verification
+
+The deterministic manifest utility is a new, independently testable addition to the historical notebook. It validates JSONL annotations using the notebook's `image/key` and `IIW` fields, groups identical image keys, and produces a seeded train/validation key manifest. It does not load images or models, train, download data, or modify the original notebook. Near-duplicate images with different keys are not detected.
+
+```sh
+python -m unittest discover -s tests -v
+python prepare_manifest.py examples/synthetic_annotations.jsonl demo_manifest.json --seed 42
+```
+
+Python standard library only. The included annotations are fictional. Seven tests passed locally on Python 3.13.5 on December 20, 2026. The demo uses five synthetic annotations and four distinct image keys; three train groups and one validation group with no shared keys. Existing output files are never overwritten. This validates the helper, not the model or the original notebook. To reproduce training, integrate the manifest into the notebook and obtain licensed data and weights separately.
+
 ## Architecture
 
 ```mermaid
@@ -41,6 +52,6 @@ The repository does not bundle the dataset, trained weights, or example videos. 
 
 The notebook provides a baseline-versus-fine-tuned comparison workflow. No independently reproduced quantitative improvement is claimed here. Frame sampling is not a temporal video model; captions can miss motion, context and events between frames.
 
-Next steps: pin dependencies, seed dataset splits, add captioning metrics and held-out comparisons, separate training/inference into modules, and provide a licensed demo asset.
+Next steps: pin dependencies, integrate the deterministic manifest into training, add captioning metrics and held-out comparisons, separate training/inference into modules, and provide a licensed demo asset.
 
 **Status:** Research prototype; source inspected, end-to-end runtime not independently verified.
